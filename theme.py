@@ -8,14 +8,14 @@ TEAL = "#2dd4bf"
 INDIGO = "#4f46e5"
 CORAL = "#f97066"
 
-EXAMPLES = [
+PROMPT_STARTERS = [
     "Tell me about your background and experience.",
     "What kinds of projects are you working on now?",
     "What are your strongest technical skills?",
     "How can I get in touch with you?",
 ]
 
-CSS = """
+THEME_CSS = """
 :root {
   --twin-accent: #2dd4bf;
   --twin-accent-hover: #5eead4;
@@ -385,19 +385,19 @@ button[variant="primary"] svg {
 }
 """
 
-JS = """
+THEME_JS = """
 () => {
   document.title = 'Digital Twin';
 
-  const focusInput = () => {
+  const focusMessageBox = () => {
     const areas = document.querySelectorAll('textarea');
     if (areas.length) areas[areas.length - 1].focus();
   };
-  setTimeout(focusInput, 300);
+  setTimeout(focusMessageBox, 300);
 
   // Re-focus the message field whenever Gradio re-enables it
   // (i.e. after the assistant finishes responding).
-  const watchTextarea = (area) => {
+  const observeInputState = (area) => {
     if (area.dataset.twinWatched) return;
     area.dataset.twinWatched = '1';
     let wasDisabled = area.disabled || area.readOnly;
@@ -408,8 +408,8 @@ JS = """
     }).observe(area, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
   };
 
-  const scan = () => document.querySelectorAll('textarea').forEach(watchTextarea);
-  setTimeout(scan, 500);
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  const attachInputObservers = () => document.querySelectorAll('textarea').forEach(observeInputState);
+  setTimeout(attachInputObservers, 500);
+  new MutationObserver(attachInputObservers).observe(document.body, { childList: true, subtree: true });
 }
 """

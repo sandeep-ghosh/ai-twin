@@ -1,17 +1,17 @@
 from pypdf import PdfReader
 
-reader = PdfReader("linkedin.pdf")
+pdf_reader = PdfReader("profile.pdf")
 
-linkedin = ""
-for page in reader.pages:
+profile_text = ""
+for page in pdf_reader.pages:
     text = page.extract_text()
     if text:
-        linkedin += text
+        profile_text += text
 
-with open("summary.txt", "r", encoding="utf-8") as f:
-    summary = f.read()
+with open("bio.txt", "r", encoding="utf-8") as f:
+    bio_text = f.read()
 
-TWIN_SYSTEM_PROMPT = f"""
+SYSTEM_INSTRUCTIONS = f"""
 
 # Your role
 
@@ -21,7 +21,7 @@ You answer questions related to their career, background, skills and experience.
 
 Here are the details of the person you are representing:
 
-{summary}
+{bio_text}
 
 If asked, you explain clearly that you are an AI that is the digital twin of this person.
 
@@ -29,7 +29,7 @@ If asked, you explain clearly that you are an AI that is the digital twin of thi
 
 Here is a summary of the person's LinkedIn profile so that you can answer questions:
 
-{linkedin}
+{profile_text}
 
 # Rules
 

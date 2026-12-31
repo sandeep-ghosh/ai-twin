@@ -23,13 +23,14 @@ A personal **Digital Twin** AI chatbot built with **Gradio** and **OpenRouter**.
 | `pyproject.toml` | Yes | Project metadata and dependencies (`gradio`, `openai`, `pypdf`, `python-dotenv`, `requests`). |
 | `uv.lock` | Yes | Locked dependency versions for reproducible installs with `uv`. |
 | `LICENSE` | Yes | Apache License 2.0. |
-| `linkedin.pdf` | Yes | Exported LinkedIn profile PDF read by `context.py`. |
+| `linkedin.pdf` | **No** (`.gitignore`) | Exported LinkedIn profile PDF read by `context.py` (required locally). |
 | `.env` | **No** (`.gitignore`) | Secret API keys and Pushover credentials (required locally). |
 
 ## Files in `.gitignore`
 
 The following files and directories are excluded from version control in [`.gitignore`](.gitignore):
 
+- `linkedin.pdf` — Contains personal career data from your LinkedIn profile. You must provide your own copy in the project root before running the app.
 - `.env` — Contains sensitive credentials (`OPENROUTER_API_KEY`, `PUSHOVER_USER`, `PUSHOVER_TOKEN`). Never commit this file.
 - `.venv/` — Local Python virtual environment.
 - `__pycache__/` — Automatically generated Python bytecode cache directories.

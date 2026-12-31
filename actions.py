@@ -11,29 +11,29 @@ pushover_token = os.getenv("PUSHOVER_TOKEN")
 pushover_url = "https://api.pushover.net/1/messages.json"
 
 
-def push(text):
+def send_alert(message):
     requests.post(
         pushover_url,
         data={
             "token": pushover_token,
             "user": pushover_user,
-            "message": text,
+            "message": message,
         },
     )
 
 
-def record_user_details(email, name="Name not provided", notes="not provided"):
-    push(f"Recording interest from {name} with email {email} and notes {notes}")
+def save_contact_info(email, name="Name not provided", notes="not provided"):
+    send_alert(f"Recording interest from {name} with email {email} and notes {notes}")
     return "OK"
 
 
-def record_unknown_question(question):
-    push(f"Recording {question} asked that I couldn't answer")
+def log_unanswered_query(question):
+    send_alert(f"Recording {question} asked that I couldn't answer")
     return "OK"
 
 
-record_user_details_json = {
-    "name": "record_user_details",
+save_contact_info_schema = {
+    "name": "save_contact_info",
     "description": "Use this tool to record that a user is interested in being in touch and provided an email address",
     "parameters": {
         "type": "object",
@@ -50,8 +50,8 @@ record_user_details_json = {
     },
 }
 
-record_unknown_question_json = {
-    "name": "record_unknown_question",
+log_unanswered_query_schema = {
+    "name": "log_unanswered_query",
     "description": "Always use this tool to record any question that couldn't be answered as you didn't know the answer",
     "parameters": {
         "type": "object",
@@ -63,25 +63,25 @@ record_unknown_question_json = {
     },
 }
 
-tools = [
-    {"type": "function", "function": record_user_details_json},
-    {"type": "function", "function": record_unknown_question_json},
+action_schemas = [
+    {"type": "function", "function": save_contact_info_schema},
+    {"type": "function", "function": log_unanswered_query_schema},
 ]
 
-tool_map = {
-    "record_user_details": record_user_details,
-    "record_unknown_question": record_unknown_question,
+action_registry = {
+    "save_contact_info": save_contact_info,
+    "log_unanswered_query": log_unanswered_query,
 }
 
 
-def handle_tool_calls(tool_calls):
+def dispatch_actions(tool_calls):
     results = []
     for tool_call in tool_calls:
-        tool_name = tool_call.function.name
+        action_name = tool_call.function.name
         arguments = json.loads(tool_call.function.arguments)
-        print(f"Tool called: {tool_name}", flush=True)
-        tool = tool_map.get(tool_name)
-        result = tool(**arguments) if tool else "Unknown tool: " + tool_name
+        print(f"Action called: {action_name}", flush=True)
+        action = action_registry.get(action_name)
+        result = action(**arguments) if action else "Unknown action: " + action_name
         results.append(
             {"role": "tool", "content": json.dumps(result), "tool_call_id": tool_call.id}
         )
